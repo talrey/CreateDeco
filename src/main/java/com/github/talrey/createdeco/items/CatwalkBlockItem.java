@@ -45,7 +45,7 @@ public class CatwalkBlockItem extends BlockItem {
     if (helper.matchesState(state) && player != null) {
       return helper.getOffset(player, level, state, pos, ray).placeInWorld(level, this, player, ctx.getHand(), ray).result();
     }
-    if (ShaftBlock.isShaft(state)) {
+    if (ShaftBlock.isShaft(state) && player != null) {
       Direction.Axis shaftAxis = state.getValue(ShaftBlock.AXIS);
       if (shaftAxis == Direction.Axis.Y) shaftAxis = ctx.getHorizontalDirection().getAxis();
       BlockState enc = EncasedCatwalkBlock.getAppliedState(
@@ -76,7 +76,7 @@ public class CatwalkBlockItem extends BlockItem {
     }
 
     @Override
-    public PlacementOffset getOffset(Player player, Level world, BlockState state, BlockPos pos, BlockHitResult ray) {
+    public PlacementOffset getOffset (Player player, Level world, BlockState state, BlockPos pos, BlockHitResult ray) {
       Direction face = ray.getDirection();
       if (face.getAxis() != Direction.Axis.Y) {
         return PlacementOffset.success(pos.offset(face.getNormal()), offsetState -> offsetState);
