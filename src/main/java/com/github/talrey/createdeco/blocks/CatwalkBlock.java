@@ -1,11 +1,21 @@
 package com.github.talrey.createdeco.blocks;
 
+import com.github.talrey.createdeco.BlockRegistry;
+import com.github.talrey.createdeco.blocks.encased.EncasedCatwalkBlock;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
+import net.createmod.catnip.placement.IPlacementHelper;
+import net.createmod.catnip.placement.PlacementHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -23,24 +33,50 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class CatwalkBlock extends Block implements IWrenchable, ProperWaterloggedBlock {
-  private static final VoxelShape VOXEL_TOP = Block.box(
+  public static final VoxelShape VOXEL_TOP = Block.box(
     0d, 14d, 0d,
     16d, 16d, 16d
   );
   private static final VoxelShape SUPPORTED = Shapes.block();
   public static final BooleanProperty BOTTOM = BlockStateProperties.BOTTOM;
 
-  public CatwalkBlock (Properties props) {
+  public final String metal;
+
+  public CatwalkBlock (Properties props, String metal) {
     super(props);
+    this.metal = metal;
     this.registerDefaultState(this.defaultBlockState()
         .setValue(BOTTOM, false)
         .setValue(WATERLOGGED, false));
+  }
+
+  @Override
+  protected ItemInteractionResult useItemOn (ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    if (player == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    if (AllBlocks.SHAFT.isIn(stack)) {
+      KineticBlockEntity.switchToBlockState(level, pos,
+        BlockRegistry.CATWALK_ENCASING.get(metal).getDefaultState()
+          .setValue(WATERLOGGED, state.getValue(WATERLOGGED))
+          .setValue(BOTTOM, state.getValue(BOTTOM))
+          .setValue(EncasedCatwalkBlock.HORIZONTAL_AXIS,
+            hitResult.getDirection().getAxis() == Direction.Axis.Z ? Direction.Axis.Z : Direction.Axis.X
+          )
+      );
+      level.playSound(null, pos, SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.BLOCKS, 0.5f, 1.25f);
+      if (!level.isClientSide && !player.isCreative()) {
+        stack.shrink(1);
+        if (stack.isEmpty()) player.setItemInHand(hand, ItemStack.EMPTY);
+      }
+      return ItemInteractionResult.SUCCESS;
+    }
+    return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
   }
 
   @Override
@@ -60,12 +96,13 @@ public class CatwalkBlock extends Block implements IWrenchable, ProperWaterlogge
 
   public static boolean isCatwalk (ItemStack test) {
     return (test.getItem() instanceof BlockItem be)
-      && be.getBlock() instanceof CatwalkBlock;
-    //isCatwalk(((BlockItem)test.getItem()).getBlock());
+      && (be.getBlock() instanceof CatwalkBlock || be.getBlock() instanceof EncasedCatwalkBlock);
   }
 
   public static boolean isCatwalk (Block test) {
-    return test instanceof CatwalkBlock || test instanceof CatwalkStairBlock;
+    return test instanceof CatwalkBlock
+      || test instanceof CatwalkStairBlock
+      || test instanceof EncasedCatwalkBlock;
   }
 
   @Override

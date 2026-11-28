@@ -2,6 +2,7 @@ package com.github.talrey.createdeco;
 
 import com.github.talrey.createdeco.api.*;
 import com.github.talrey.createdeco.blocks.*;
+import com.github.talrey.createdeco.blocks.encased.EncasedCatwalkBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.decoration.MetalLadderBlock;
@@ -10,9 +11,14 @@ import com.simibubi.create.content.decoration.palettes.ConnectedPillarBlock;
 import com.simibubi.create.content.decoration.palettes.WindowBlock;
 import com.simibubi.create.content.decoration.placard.PlacardBlock;
 import com.simibubi.create.content.decoration.placard.PlacardRenderer;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.ShaftRenderer;
+import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
+import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import com.tterrag.registrate.builders.BlockBuilder;
+import com.tterrag.registrate.builders.BlockEntityBuilder;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.core.registries.Registries;
@@ -71,6 +77,11 @@ public class BlockRegistry {
 	public static HashMap<String, BlockEntry<CatwalkStairBlock>> CATWALK_STAIRS     = new HashMap<>();
 	public static HashMap<String, BlockEntry<CatwalkRailingBlock>> CATWALK_RAILINGS = new HashMap<>();
 
+	// builder is preserved so that all relevant blocks can add themselves to its valid blocks first
+	private static BlockEntityBuilder<KineticBlockEntity,?> ENCASED_DECO_BUILDER;
+	public static BlockEntityEntry<KineticBlockEntity> ENCASED_DECO_BE;
+	public static HashMap<String, BlockEntry<EncasedCatwalkBlock>> CATWALK_ENCASING = new HashMap<>();
+
 	public static HashMap<String, BlockEntry<MetalLadderBlock>> LADDERS = new HashMap<>();
 	public static HashMap<String, BlockEntry<HullBlock>> HULLS          = new HashMap<>();
 	public static HashMap<String, BlockEntry<SupportBlock>> SUPPORTS    = new HashMap<>();
@@ -99,6 +110,12 @@ public class BlockRegistry {
 		// Props registration
 		CreateDecoMod.REGISTRATE.defaultCreativeTab(CreativeTabs.PROPS_KEY);
 
+		ENCASED_DECO_BUILDER = CreateDecoMod.REGISTRATE
+			.blockEntity("encased_deco", KineticBlockEntity::new)
+			.visual(()-> SingleAxisRotatingVisual::shaft, false)
+			.renderer(()-> ShaftRenderer::new);
+		// valid blocks are omitted, handled in registerEncasing
+
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerBars);
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerFences);
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerCatwalks);
@@ -108,6 +125,9 @@ public class BlockRegistry {
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerCageLamps);
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerSheetMetal);
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerDoors);
+		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerEncasing);
+
+		ENCASED_DECO_BE = ENCASED_DECO_BUILDER.register(); // finally pack this up
 		registerShippingContainers();
 		registerDecals();
 		registerPlacards();
@@ -293,6 +313,11 @@ public class BlockRegistry {
 				.recipe(Supports.recipe(()->getter.apply("ingot")))
 				.register()
 		);
+	}
+
+	private static void registerEncasing (String metal, Function<String, Item> getter) {
+		CATWALK_ENCASING.put(metal, Catwalks.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
+		ENCASED_DECO_BUILDER.validBlock(CATWALK_ENCASING.get(metal));
 	}
 
 	private static void registerShippingContainers () {

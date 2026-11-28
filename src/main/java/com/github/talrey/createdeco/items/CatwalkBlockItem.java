@@ -1,12 +1,17 @@
 package com.github.talrey.createdeco.items;
 
 import com.github.talrey.createdeco.blocks.CatwalkBlock;
+import com.github.talrey.createdeco.blocks.encased.EncasedCatwalkBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 import net.createmod.catnip.placement.IPlacementHelper;
 import net.createmod.catnip.placement.PlacementHelpers;
 import net.createmod.catnip.placement.PlacementOffset;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -31,14 +36,29 @@ public class CatwalkBlockItem extends BlockItem {
   public InteractionResult useOn (UseOnContext ctx) {
     BlockPos pos   = ctx.getClickedPos();
     Direction face = ctx.getClickedFace();
-    Level world    = ctx.getLevel();
+    Level level    = ctx.getLevel();
     Player player  = ctx.getPlayer();
 
-    BlockState state        = world.getBlockState(pos);
+    BlockState state        = level.getBlockState(pos);
     IPlacementHelper helper = PlacementHelpers.get(placementHelperID);
     BlockHitResult ray = new BlockHitResult(ctx.getClickLocation(), face, pos, true);
     if (helper.matchesState(state) && player != null) {
-      return helper.getOffset(player, world, state, pos, ray).placeInWorld(world, this, player, ctx.getHand(), ray).result();
+      return helper.getOffset(player, level, state, pos, ray).placeInWorld(level, this, player, ctx.getHand(), ray).result();
+    }
+    if (ShaftBlock.isShaft(state)) {
+      Direction.Axis shaftAxis = state.getValue(ShaftBlock.AXIS);
+      if (shaftAxis == Direction.Axis.Y) shaftAxis = ctx.getHorizontalDirection().getAxis();
+      BlockState enc = EncasedCatwalkBlock.getAppliedState(
+        getBlock().defaultBlockState(), shaftAxis
+      );
+      KineticBlockEntity.switchToBlockState(level, pos, enc);
+      level.playSound(null, pos, SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.BLOCKS, 0.5f, 1.25f);
+      if (!level.isClientSide && !player.isCreative()) {
+        ItemStack stack = player.getItemInHand(ctx.getHand());
+        stack.shrink(1);
+        if (stack.isEmpty()) player.setItemInHand(ctx.getHand(), ItemStack.EMPTY);
+      }
+      return InteractionResult.SUCCESS;
     }
     return super.useOn(ctx);
   }

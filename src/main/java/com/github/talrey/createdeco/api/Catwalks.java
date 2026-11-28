@@ -5,11 +5,13 @@ import com.github.talrey.createdeco.BlockStateGenerator;
 import com.github.talrey.createdeco.blocks.CatwalkBlock;
 import com.github.talrey.createdeco.blocks.CatwalkRailingBlock;
 import com.github.talrey.createdeco.blocks.CatwalkStairBlock;
+import com.github.talrey.createdeco.blocks.encased.EncasedCatwalkBlock;
 import com.github.talrey.createdeco.connected.CatwalkCTBehaviour;
 import com.github.talrey.createdeco.connected.SpriteShifts;
 import com.github.talrey.createdeco.items.CatwalkBlockItem;
 import com.github.talrey.createdeco.items.CatwalkStairBlockItem;
 import com.github.talrey.createdeco.items.RailingBlockItem;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.tterrag.registrate.builders.BlockBuilder;
@@ -45,7 +47,7 @@ public class Catwalks {
   public static BlockBuilder<CatwalkBlock,?> build (
     CreateRegistrate reg, String metal
   ) {
-    return reg.block(metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_") + "_catwalk", CatwalkBlock::new)
+    return reg.block(metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_catwalk", p-> new CatwalkBlock(p, metal))
       .properties(props->
         props.strength(5, 6).requiresCorrectToolForDrops().noOcclusion()
           .sound(SoundType.NETHERITE_BLOCK)
@@ -70,7 +72,29 @@ public class Catwalks {
       .build()
       .blockstate((ctx,prov)-> BlockStateGenerator.catwalk(reg, metal, ctx, prov))
       .onRegister(CreateRegistrate.connectedTextures(
-        new CatwalkCTBehaviour(SpriteShifts.CATWALK_TOPS.get(metal)).getSupplier()
+        ()-> new CatwalkCTBehaviour(SpriteShifts.CATWALK_TOPS.get(metal))
+      ));
+  }
+
+  public static BlockBuilder<EncasedCatwalkBlock,?> buildEncasing (
+    CreateRegistrate reg, String metal
+  ) {
+    String base = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_catwalk";
+    return reg.block("encased_" + base, p -> new EncasedCatwalkBlock(p, metal))
+      .properties(props->
+        props.strength(5, 6).requiresCorrectToolForDrops().noOcclusion()
+          .sound(SoundType.NETHERITE_BLOCK)
+      )
+      .loot((table,block)->
+        table.add(block, table.createSingleItemTable(BlockRegistry.CATWALKS.get(metal))
+          .withPool(table.applyExplosionCondition(AllBlocks.SHAFT.get(), LootPool.lootPool()
+            .setRolls(ConstantValue.exactly(1))
+            .add(LootItem.lootTableItem(AllBlocks.SHAFT.get()))))))
+      .addLayer(()-> RenderType::cutoutMipped)
+      .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+      .blockstate((ctx,prov)-> BlockStateGenerator.catwalk(reg, metal, ctx, prov))
+      .onRegister(CreateRegistrate.connectedTextures(
+        ()-> new CatwalkCTBehaviour(SpriteShifts.CATWALK_TOPS.get(metal))
       ));
   }
 
