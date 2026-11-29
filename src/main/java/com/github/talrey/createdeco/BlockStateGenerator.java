@@ -191,7 +191,7 @@ public class BlockStateGenerator {
     CreateRegistrate reg, String metal,
     DataGenContext<Block, ?> ctx, RegistrateBlockstateProvider prov
   ) {
-    var name = metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_");
+    var name = metal.toLowerCase(Locale.ROOT).replace(" ", "_");
 
     ResourceLocation catwalkTexture = prov.modLoc("block/palettes/catwalks/" + name + "_catwalk");
     ResourceLocation supportTexture = prov.modLoc("block/palettes/support/" + name + "_support");
@@ -304,7 +304,7 @@ public class BlockStateGenerator {
     CreateRegistrate reg, String metal,
     DataGenContext<Block, ?> ctx, RegistrateBlockstateProvider prov
   ) {
-    String regName = ctx.getName();
+    String regName = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_support";
     ResourceLocation texture = prov.modLoc("block/palettes/support/" + regName);
 
     prov.directionalBlock(ctx.get(),

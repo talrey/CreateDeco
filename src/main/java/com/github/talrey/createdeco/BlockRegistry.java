@@ -3,7 +3,7 @@ package com.github.talrey.createdeco;
 import com.github.talrey.createdeco.api.*;
 import com.github.talrey.createdeco.blocks.*;
 import com.github.talrey.createdeco.blocks.encased.EncasedCatwalkBlock;
-import com.simibubi.create.AllBlocks;
+import com.github.talrey.createdeco.blocks.encased.EncasedSupportBlock;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.decoration.MetalLadderBlock;
 import com.simibubi.create.content.decoration.palettes.ConnectedGlassPaneBlock;
@@ -14,17 +14,13 @@ import com.simibubi.create.content.decoration.placard.PlacardRenderer;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.ShaftRenderer;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
-import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import com.simibubi.create.foundation.data.SharedProperties;
-import com.simibubi.create.foundation.item.TooltipModifier;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.builders.BlockEntityBuilder;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -81,6 +77,7 @@ public class BlockRegistry {
 	private static BlockEntityBuilder<KineticBlockEntity,?> ENCASED_DECO_BUILDER;
 	public static BlockEntityEntry<KineticBlockEntity> ENCASED_DECO_BE;
 	public static HashMap<String, BlockEntry<EncasedCatwalkBlock>> CATWALK_ENCASING = new HashMap<>();
+	public static HashMap<String, BlockEntry<EncasedSupportBlock>> SUPPORT_ENCASING = new HashMap<>();
 
 	public static HashMap<String, BlockEntry<MetalLadderBlock>> LADDERS = new HashMap<>();
 	public static HashMap<String, BlockEntry<HullBlock>> HULLS          = new HashMap<>();
@@ -318,6 +315,9 @@ public class BlockRegistry {
 	private static void registerEncasing (String metal, Function<String, Item> getter) {
 		CATWALK_ENCASING.put(metal, Catwalks.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
 		ENCASED_DECO_BUILDER.validBlock(CATWALK_ENCASING.get(metal));
+
+		SUPPORT_ENCASING.put(metal, Supports.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
+		ENCASED_DECO_BUILDER.validBlock(SUPPORT_ENCASING.get(metal));
 	}
 
 	private static void registerShippingContainers () {

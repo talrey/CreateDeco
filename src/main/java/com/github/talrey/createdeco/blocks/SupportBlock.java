@@ -1,6 +1,11 @@
 package com.github.talrey.createdeco.blocks;
 
+import com.github.talrey.createdeco.BlockRegistry;
+import com.github.talrey.createdeco.blocks.encased.EncasedSupportBlock;
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.decoration.encasing.EncasedBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 import com.simibubi.create.foundation.placement.PoleHelper;
 import net.createmod.catnip.placement.IPlacementHelper;
@@ -9,8 +14,9 @@ import net.createmod.catnip.placement.PlacementOffset;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -65,10 +71,13 @@ public class SupportBlock extends DirectionalBlock implements ProperWaterloggedB
   private static final VoxelShape Y = Shapes.join(UP,    DOWN,  BooleanOp.OR);
   private static final VoxelShape Z = Shapes.join(NORTH, SOUTH, BooleanOp.OR);
 
-  private static final int placementHelperId = PlacementHelpers.register(new SupportBlock.PlacementHelper());
+  public static final int placementHelperId = PlacementHelpers.register(new SupportBlock.PlacementHelper());
 
-  public SupportBlock (Properties props) {
+  public final String metal;
+
+  public SupportBlock (Properties props, String metal) {
     super(props);
+    this.metal = metal;
     this.registerDefaultState(this.defaultBlockState()
             .setValue(WATERLOGGED, false));
   }
@@ -84,15 +93,22 @@ public class SupportBlock extends DirectionalBlock implements ProperWaterloggedB
   }
 
   @Override
-  protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult ray) {
-    ItemStack heldItem = player.getItemInHand(hand);
-
+  protected ItemInteractionResult useItemOn (
+    ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+    InteractionHand hand, BlockHitResult ray
+  ) {
+    if (AllBlocks.SHAFT.isIn(stack) && !player.isShiftKeyDown()) {
+      BlockRegistry.SUPPORT_ENCASING.get(metal).get().handleEncasing(
+        state, level, pos, stack, player, hand, ray
+      );
+      return ItemInteractionResult.SUCCESS;
+    }
     IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
-    if (!placementHelper.matchesItem(heldItem))
+    if (!placementHelper.matchesItem(stack))
       return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
-    return placementHelper.getOffset(player, world, state, pos, ray)
-      .placeInWorld(world, ((BlockItem) heldItem.getItem()), player, hand, ray);
+    return placementHelper.getOffset(player, level, state, pos, ray)
+      .placeInWorld(level, ((BlockItem) stack.getItem()), player, hand, ray);
   }
 
   @Nullable
@@ -135,7 +151,7 @@ public class SupportBlock extends DirectionalBlock implements ProperWaterloggedB
   }
 
   public static boolean isSupportBlock (Block test) {
-    return test instanceof SupportBlock;
+    return test instanceof SupportBlock || test instanceof EncasedSupportBlock;
   }
 
   @Override
