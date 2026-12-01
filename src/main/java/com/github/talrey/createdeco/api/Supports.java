@@ -3,9 +3,11 @@ package com.github.talrey.createdeco.api;
 import com.github.talrey.createdeco.BlockRegistry;
 import com.github.talrey.createdeco.BlockStateGenerator;
 import com.github.talrey.createdeco.blocks.SupportBlock;
-import com.github.talrey.createdeco.blocks.encased.EncasedSupportBlock;
+import com.github.talrey.createdeco.blocks.encased.SupportEncasedPipeBlock;
+import com.github.talrey.createdeco.blocks.encased.SupportEncasedShaftBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
+import com.simibubi.create.content.fluids.PipeAttachmentModel;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.providers.DataGenContext;
@@ -30,7 +32,7 @@ public class Supports {
   public static BlockBuilder<SupportBlock,?> build (
     CreateRegistrate reg, String metal
   ) {
-    String regName = metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_") + "_support";
+    String regName = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_support";
 
     return reg.block(regName, p-> new SupportBlock(p,metal))
       .properties(props -> props.strength(5, 6)
@@ -40,7 +42,6 @@ public class Supports {
         .isViewBlocking((a, b, c) -> false)
         .isSuffocating((a, b, c) -> false)
       )
-      .addLayer(() -> RenderType::cutoutMipped)
       .item()
       .build()
       .tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -48,11 +49,11 @@ public class Supports {
       .lang(metal + " Support");
   }
 
-  public static BlockBuilder<EncasedSupportBlock,?> buildEncasing (
+  public static BlockBuilder<SupportEncasedShaftBlock,?> buildEncasing (
     CreateRegistrate reg, String metal
   ) {
-    String base = metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_") + "_support";
-    return reg.block("encased_" + base, p -> new EncasedSupportBlock(p,metal))
+    String base = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_support";
+    return reg.block(base + "_encased_shaft", p -> new SupportEncasedShaftBlock(p,metal))
       .properties(props -> props
         .strength(5,6)
         .requiresCorrectToolForDrops()
@@ -66,11 +67,38 @@ public class Supports {
           .withPool(table.applyExplosionCondition(AllBlocks.SHAFT.get(), LootPool.lootPool()
             .setRolls(ConstantValue.exactly(1))
             .add(LootItem.lootTableItem(AllBlocks.SHAFT.get()))))))
-      .addLayer(()-> RenderType::cutoutMipped)
       .tag(BlockTags.MINEABLE_WITH_PICKAXE)
       .transform(EncasingRegistry.addVariantTo(AllBlocks.SHAFT))
-      .blockstate((ctx,prov)-> BlockStateGenerator.support(reg,metal,ctx,prov))
+      .blockstate((ctx,prov)->
+        BlockStateGenerator.support(reg,metal,ctx,prov))
       .lang(metal + " Support Encased Shaft");
+  }
+
+  public static BlockBuilder<SupportEncasedPipeBlock,?> buildPipeEncasing (
+    CreateRegistrate reg, String metal
+  ) {
+    String base = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_support";
+    return reg.block(base + "_encased_pipe", p -> new SupportEncasedPipeBlock(p,metal))
+      .properties(props -> props
+        .strength(5,6)
+        .requiresCorrectToolForDrops()
+        .sound(SoundType.NETHERITE_BLOCK)
+        .noOcclusion()
+        .isViewBlocking((a,b,c)-> false)
+        .isSuffocating((a,b,c)-> false)
+      )
+      .addLayer(()-> RenderType::cutoutMipped)
+      .loot((table,block)->
+        table.add(block, table.createSingleItemTable(BlockRegistry.SUPPORTS.get(metal))
+          .withPool(table.applyExplosionCondition(AllBlocks.FLUID_PIPE.get(), LootPool.lootPool()
+            .setRolls(ConstantValue.exactly(1))
+            .add(LootItem.lootTableItem(AllBlocks.FLUID_PIPE.get()))))))
+      .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+      .transform(EncasingRegistry.addVariantTo(AllBlocks.FLUID_PIPE))
+      .onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
+      .blockstate((ctx,prov)->
+        BlockStateGenerator.pipedSupport(reg, metal, ctx, prov))
+      .lang(metal + " Support Encased Pipe");
   }
 
   public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateRecipeProvider> recipe (

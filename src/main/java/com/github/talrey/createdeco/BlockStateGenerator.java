@@ -2,7 +2,10 @@ package com.github.talrey.createdeco;
 
 import com.github.talrey.createdeco.blocks.DecalBlock;
 import com.github.talrey.createdeco.blocks.ShippingContainerBlock;
+import com.github.talrey.createdeco.blocks.SupportBlock;
 import com.github.talrey.createdeco.blocks.SupportWedgeBlock;
+import com.github.talrey.createdeco.blocks.encased.SupportEncasedPipeBlock;
+import com.simibubi.create.Create;
 import com.simibubi.create.content.decoration.palettes.ConnectedGlassPaneBlock;
 import com.simibubi.create.content.decoration.palettes.ConnectedPillarBlock;
 import com.simibubi.create.foundation.data.CreateRegistrate;
@@ -312,6 +315,47 @@ public class BlockStateGenerator {
         .texture("particle", texture));
   }
 
+  public static void pipedSupport (
+    CreateRegistrate reg, String metal,
+    DataGenContext<Block,?> ctx, RegistrateBlockstateProvider prov
+  ) {
+    String regName = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_support";
+    ResourceLocation support = prov.modLoc("block/" + regName),
+      pipeGlass  = Create.asResource("block/fluid_pipe/window");
+
+    ResourceLocation pipeClosed = prov.modLoc("block/axis_pipe");
+
+    // UD.Y + LR.X = North/South covers (Z axis pipe)
+    // UD.X + UD.Z = Up/Down covers (Y axis pipe)
+    // LR.Y + LR.Z = East/West covers (X axis pipe)
+    MultiPartBlockStateBuilder builder = prov.getMultipartBuilder(ctx.get());
+    for (Direction dir : SupportBlock.FACING.getPossibleValues()) {
+      builder.part().modelFile(prov.models().getExistingFile(support))
+        .rotationX(dir == Direction.DOWN ? 180 : (dir.getAxis().isHorizontal() ? 90 : 0))
+        .rotationY(dir.getAxis().isVertical() ? 0 : (int) dir.toYRot() % 360)
+        .addModel()
+        .condition(SupportBlock.FACING, dir)
+        .end();
+
+      builder.part().modelFile(prov.models().getExistingFile(pipeGlass))
+        .uvLock(false)
+        .rotationX(dir.getAxis() == Direction.Axis.Y ? 0 : 90)
+        .rotationY(dir.getAxis() == Direction.Axis.X ? 90 : 0)
+        .addModel()
+        .condition(SupportBlock.FACING, dir)
+        .condition(SupportEncasedPipeBlock.WINDOW, true)
+        .end();
+
+      builder.part().modelFile(prov.models().getExistingFile(pipeClosed))
+        .uvLock(false)
+        .rotationX(dir.getAxis() == Direction.Axis.Y ? 0 : 90)
+        .rotationY(dir.getAxis() == Direction.Axis.X ? 90 : 0)
+        .addModel()
+        .condition(SupportBlock.FACING, dir)
+        .condition(SupportEncasedPipeBlock.WINDOW, false)
+        .end();
+    }
+  }
 
   public static void supportWedge(
     CreateRegistrate reg, String metal,
@@ -366,7 +410,7 @@ public class BlockStateGenerator {
               y = 180;
             }
             case 4 -> {
-              x = 0;
+//              x = 0;
               y = 90;
               horizontal = true;
             }

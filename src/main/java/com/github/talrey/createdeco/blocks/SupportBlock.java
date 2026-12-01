@@ -1,11 +1,10 @@
 package com.github.talrey.createdeco.blocks;
 
 import com.github.talrey.createdeco.BlockRegistry;
-import com.github.talrey.createdeco.blocks.encased.EncasedSupportBlock;
+import com.github.talrey.createdeco.blocks.encased.SupportEncasedShaftBlock;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.decoration.encasing.EncasedBlock;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 import com.simibubi.create.foundation.placement.PoleHelper;
 import net.createmod.catnip.placement.IPlacementHelper;
@@ -14,8 +13,6 @@ import net.createmod.catnip.placement.PlacementOffset;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -42,7 +39,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
 
-public class SupportBlock extends DirectionalBlock implements ProperWaterloggedBlock {
+public class SupportBlock extends DirectionalBlock implements
+  ProperWaterloggedBlock, IWrenchable {
   private static final VoxelShape NORTH = Block.box(
     0d, 0d, 0d,
     16d, 16d, 2d
@@ -98,7 +96,13 @@ public class SupportBlock extends DirectionalBlock implements ProperWaterloggedB
     InteractionHand hand, BlockHitResult ray
   ) {
     if (AllBlocks.SHAFT.isIn(stack) && !player.isShiftKeyDown()) {
-      BlockRegistry.SUPPORT_ENCASING.get(metal).get().handleEncasing(
+      BlockRegistry.SUPPORT_SHAFT_ENCASING.get(metal).get().handleEncasing(
+        state, level, pos, stack, player, hand, ray
+      );
+      return ItemInteractionResult.SUCCESS;
+    }
+    if (!player.isShiftKeyDown() && AllBlocks.FLUID_PIPE.isIn(stack)) {
+      BlockRegistry.SUPPORT_PIPE_ENCASING.get(metal).get().handleEncasing(
         state, level, pos, stack, player, hand, ray
       );
       return ItemInteractionResult.SUCCESS;
@@ -151,7 +155,7 @@ public class SupportBlock extends DirectionalBlock implements ProperWaterloggedB
   }
 
   public static boolean isSupportBlock (Block test) {
-    return test instanceof SupportBlock || test instanceof EncasedSupportBlock;
+    return test instanceof SupportBlock || test instanceof SupportEncasedShaftBlock;
   }
 
   @Override

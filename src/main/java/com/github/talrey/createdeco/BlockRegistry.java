@@ -1,6 +1,8 @@
 package com.github.talrey.createdeco;
 
 import com.github.talrey.createdeco.api.*;
+import com.github.talrey.createdeco.api.fluids.AxisPipeBlockEntity;
+import com.github.talrey.createdeco.api.fluids.TransparentAxisPipeRenderer;
 import com.github.talrey.createdeco.blocks.*;
 import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedShaftBlock;
 import com.github.talrey.createdeco.blocks.encased.SupportEncasedPipeBlock;
@@ -75,14 +77,15 @@ public class BlockRegistry {
 	public static HashMap<String, BlockEntry<CatwalkRailingBlock>> CATWALK_RAILINGS = new HashMap<>();
 
 	// builder is preserved so that all relevant blocks can add themselves to its valid blocks first
-	private static BlockEntityBuilder<KineticBlockEntity,?> ENCASED_DECO_BUILDER;
-	public static BlockEntityEntry<KineticBlockEntity> ENCASED_DECO_BE;
-	public static HashMap<String, BlockEntry<EncasedCatwalkBlock>> CATWALK_ENCASING = new HashMap<>();
-	public static HashMap<String, BlockEntry<EncasedSupportBlock>> SUPPORT_ENCASING = new HashMap<>();
 	private static BlockEntityBuilder<KineticBlockEntity,?> ENCASED_DECO_SHAFT_BUILDER;
 	public static BlockEntityEntry<KineticBlockEntity> ENCASED_DECO_SHAFT_BE;
 	public static HashMap<String, BlockEntry<CatwalkEncasedShaftBlock>> CATWALK_SHAFT_ENCASING = new HashMap<>();
 	public static HashMap<String, BlockEntry<SupportEncasedShaftBlock>> SUPPORT_SHAFT_ENCASING = new HashMap<>();
+
+	private static BlockEntityBuilder<AxisPipeBlockEntity,?> ENCASED_DECO_STRAIGHT_PIPE_BUILDER;
+	public static BlockEntityEntry<AxisPipeBlockEntity> ENCASED_DECO_STRAIGHT_PIPE_BE;
+	//public static HashMap<String, BlockEntry<CatwalkEncasedPipeBlock>> CATWALK_PIPE_ENCASING = new HashMap<>();
+	public static HashMap<String, BlockEntry<SupportEncasedPipeBlock>> SUPPORT_PIPE_ENCASING = new HashMap<>();
 
 	public static HashMap<String, BlockEntry<MetalLadderBlock>> LADDERS = new HashMap<>();
 	public static HashMap<String, BlockEntry<HullBlock>> HULLS          = new HashMap<>();
@@ -117,6 +120,9 @@ public class BlockRegistry {
 			.visual(()-> SingleAxisRotatingVisual::shaft, false)
 			.renderer(()-> ShaftRenderer::new);
 		// valid blocks are omitted, handled in registerEncasing
+		ENCASED_DECO_STRAIGHT_PIPE_BUILDER = CreateDecoMod.REGISTRATE
+			.blockEntity("encased_deco_straight_pipe", AxisPipeBlockEntity::new)
+			.renderer(()-> TransparentAxisPipeRenderer::new);
 
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerBars);
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerFences);
@@ -129,8 +135,9 @@ public class BlockRegistry {
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerDoors);
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerEncasing);
 
-		ENCASED_DECO_BE = ENCASED_DECO_BUILDER.register(); // finally pack this up
 		ENCASED_DECO_SHAFT_BE = ENCASED_DECO_SHAFT_BUILDER.register(); // finally pack this up
+		ENCASED_DECO_STRAIGHT_PIPE_BE = ENCASED_DECO_STRAIGHT_PIPE_BUILDER.register();
+
 		registerShippingContainers();
 		registerDecals();
 		registerPlacards();
@@ -322,10 +329,11 @@ public class BlockRegistry {
 		CATWALK_SHAFT_ENCASING.put(metal, Catwalks.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
 		ENCASED_DECO_SHAFT_BUILDER.validBlock(CATWALK_SHAFT_ENCASING.get(metal));
 
-		SUPPORT_ENCASING.put(metal, Supports.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
-		ENCASED_DECO_BUILDER.validBlock(SUPPORT_ENCASING.get(metal));
 		SUPPORT_SHAFT_ENCASING.put(metal, Supports.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
 		ENCASED_DECO_SHAFT_BUILDER.validBlock(SUPPORT_SHAFT_ENCASING.get(metal));
+
+		SUPPORT_PIPE_ENCASING.put(metal, Supports.buildPipeEncasing(CreateDecoMod.REGISTRATE, metal).register());
+		ENCASED_DECO_STRAIGHT_PIPE_BUILDER.validBlock(SUPPORT_PIPE_ENCASING.get(metal));
 	}
 
 	private static void registerShippingContainers () {

@@ -8,7 +8,6 @@ import com.simibubi.create.content.decoration.encasing.EncasedBlock;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
@@ -19,13 +18,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -34,7 +31,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -44,13 +40,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class EncasedSupportBlock extends DirectionalAxisKineticBlock
+public class SupportEncasedShaftBlock extends DirectionalAxisKineticBlock
   implements IBE<KineticBlockEntity>, ProperWaterloggedBlock,
   IWrenchable, SpecialBlockItemRequirement, EncasedBlock {
 
   private final String metal;
 
-  public EncasedSupportBlock(Properties properties, String metal) {
+  public SupportEncasedShaftBlock (Properties properties, String metal) {
     super(properties);
     this.metal = metal;
     this.registerDefaultState(this.defaultBlockState()
@@ -116,7 +112,7 @@ public class EncasedSupportBlock extends DirectionalAxisKineticBlock
 
   @Override
   public BlockEntityType<? extends KineticBlockEntity> getBlockEntityType () {
-    return BlockRegistry.ENCASED_DECO_BE.get();
+    return BlockRegistry.ENCASED_DECO_SHAFT_BE.get();
   }
 
   @Override
@@ -143,7 +139,7 @@ public class EncasedSupportBlock extends DirectionalAxisKineticBlock
     }
     else face = ray.getDirection();
     KineticBlockEntity.switchToBlockState(level, pos,
-      BlockRegistry.SUPPORT_ENCASING.get(metal).getDefaultState()
+      BlockRegistry.SUPPORT_SHAFT_ENCASING.get(metal).getDefaultState()
         .setValue(WATERLOGGED, state.getValue(WATERLOGGED))
         .setValue(FACING, face)
     );
