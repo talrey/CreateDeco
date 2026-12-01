@@ -1,13 +1,11 @@
 package com.github.talrey.createdeco.blocks;
 
 import com.github.talrey.createdeco.BlockRegistry;
-import com.github.talrey.createdeco.blocks.encased.EncasedCatwalkBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedShaftBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
-import net.createmod.catnip.placement.IPlacementHelper;
-import net.createmod.catnip.placement.PlacementHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +21,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -62,10 +59,10 @@ public class CatwalkBlock extends Block implements IWrenchable, ProperWaterlogge
     if (player == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     if (AllBlocks.SHAFT.isIn(stack)) {
       KineticBlockEntity.switchToBlockState(level, pos,
-        BlockRegistry.CATWALK_ENCASING.get(metal).getDefaultState()
+        BlockRegistry.CATWALK_SHAFT_ENCASING.get(metal).getDefaultState()
           .setValue(WATERLOGGED, state.getValue(WATERLOGGED))
           .setValue(BOTTOM, state.getValue(BOTTOM))
-          .setValue(EncasedCatwalkBlock.HORIZONTAL_AXIS,
+          .setValue(CatwalkEncasedShaftBlock.HORIZONTAL_AXIS,
             hitResult.getDirection().getAxis() == Direction.Axis.Z ? Direction.Axis.Z : Direction.Axis.X
           )
       );
@@ -96,13 +93,13 @@ public class CatwalkBlock extends Block implements IWrenchable, ProperWaterlogge
 
   public static boolean isCatwalk (ItemStack test) {
     return (test.getItem() instanceof BlockItem be)
-      && (be.getBlock() instanceof CatwalkBlock || be.getBlock() instanceof EncasedCatwalkBlock);
+      && (be.getBlock() instanceof CatwalkBlock || be.getBlock() instanceof CatwalkEncasedShaftBlock);
   }
 
   public static boolean isCatwalk (Block test) {
     return test instanceof CatwalkBlock
       || test instanceof CatwalkStairBlock
-      || test instanceof EncasedCatwalkBlock;
+      || test instanceof CatwalkEncasedShaftBlock;
   }
 
   @Override

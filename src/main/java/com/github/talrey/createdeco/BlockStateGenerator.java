@@ -59,7 +59,7 @@ public class BlockStateGenerator {
     builder.part().modelFile(sideAltModel).addModel().conditions.put(BlockStateProperties.SOUTH, true);
     builder.part().modelFile(sideAltModel).rotationY(90).addModel().conditions.put(BlockStateProperties.WEST, true);
 
-    if (!post.equals("")) {
+    if (!post.isEmpty()) {
       BlockModelBuilder sideOverlayModel = prov.models().withExistingParent(
           base + post, prov.mcLoc("block/iron_bars_side"))
         .texture("bars", prov.modLoc("block/palettes/metal_bars/" + base + post))
@@ -95,7 +95,7 @@ public class BlockStateGenerator {
     String metal,
     DataGenContext<Block, ?> ctx, RegistrateBlockstateProvider prov
   ) {
-    String regName = metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_");
+    String regName = metal.toLowerCase(Locale.ROOT).replace(" ", "_");
     String postDir = "block/palettes/sheet_metal/";
     String meshDir = "block/palettes/chain_link_fence/";
     ResourceLocation post = prov.modLoc(postDir + regName + "_sheet_metal");
@@ -169,12 +169,11 @@ public class BlockStateGenerator {
       int y = 0;
       int x = 90;
       switch (state.getValue(BlockStateProperties.FACING)) {
-        case NORTH -> y = 0;
         case SOUTH -> y = 180;
         case WEST -> y = -90;
         case EAST -> y = 90;
         case DOWN -> x = 180;
-        default -> x = 0; // up
+        case UP -> x = 0;
       }
       return ConfiguredModel.builder().modelFile(prov.models()
         .withExistingParent(
@@ -218,7 +217,7 @@ public class BlockStateGenerator {
     prov.withExistingParent(ctx.getName(), prov.mcLoc("block/template_trapdoor_bottom"))
       .texture("texture",
         prov.modLoc("block/palettes/catwalks/" + metal.toLowerCase(Locale.ROOT)
-          .replaceAll(" ", "_") + "_catwalk"
+          .replace(" ", "_") + "_catwalk"
         )
       );
   }
@@ -235,7 +234,7 @@ public class BlockStateGenerator {
     CreateRegistrate reg, String metal,
     DataGenContext<Block, ?> ctx, RegistrateBlockstateProvider prov
   ) {
-    String texture = reg.getModid() + ":block/palettes/catwalks/" + metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_") + "_catwalk";
+    String texture = reg.getModid() + ":block/palettes/catwalks/" + metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_catwalk";
 
     BlockModelBuilder rail_lower = prov.models().withExistingParent(ctx.getName(),
         prov.modLoc("block/catwalk_rail"))
@@ -264,7 +263,7 @@ public class BlockStateGenerator {
     DataGenContext<Block, DoorBlock> ctx, RegistrateBlockstateProvider prov
   ) {
     String regName = (locked ? "locked_" : "")
-      + metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_");
+      + metal.toLowerCase(Locale.ROOT).replace(" ", "_");
     String path = "block/palettes/doors/" + regName;
     prov.doorBlock(ctx.get(), prov.modLoc(path + "_door_bottom"), prov.modLoc(path + "_door_top"));
   }
@@ -295,7 +294,7 @@ public class BlockStateGenerator {
             .texture("1", side)
             .texture("particle", front))
           .rotationX(dir == Direction.DOWN ? 270 : dir.getAxis().isHorizontal() ? 0 : 90)
-          .rotationY(dir.getAxis().isVertical() ? 0 : (((int) dir.toYRot()) + 0) % 360)
+          .rotationY(dir.getAxis().isVertical() ? 0 : ((int) dir.toYRot()) % 360)
           .build();
       });
   }
@@ -332,21 +331,21 @@ public class BlockStateGenerator {
         case Direction.NORTH -> {
           switch (orientation) {
             case 1 -> {
-              x = 0;
-              y = 0;
+//              x = 0;
+//              y = 0;
             }
             case 2 -> {
-              x = 0;
+//              x = 0;
               y = 270;
               horizontal = true;
             }
             case 3 -> {
               x = 270;
-              y = 0;
+//              y = 0;
             }
             case 4 -> {
-              x = 0;
-              y = 0;
+//              x = 0;
+//              y = 0;
               horizontal = true;
             }
           }
@@ -354,11 +353,11 @@ public class BlockStateGenerator {
         case Direction.SOUTH -> {
           switch (orientation) {
             case 1 -> {
-              x = 0;
+//              x = 0;
               y = 180;
             }
             case 2 -> {
-              x = 0;
+//              x = 0;
               y = 180;
               horizontal = true;
             }
@@ -376,12 +375,12 @@ public class BlockStateGenerator {
         case Direction.EAST -> {
           switch (orientation) {
             case 1 -> {
-              x = 0;
+//              x = 0;
               y = 90;
             }
             case 2 -> {
-              x = 0;
-              y = 0;
+//              x = 0;
+//              y = 0;
               horizontal = true;
             }
             case 3 -> {
@@ -389,7 +388,7 @@ public class BlockStateGenerator {
               y = 90;
             }
             case 4 -> {
-              x = 0;
+//              x = 0;
               y = 90;
               horizontal = true;
             }
@@ -398,11 +397,11 @@ public class BlockStateGenerator {
         case Direction.WEST -> {
           switch (orientation) {
             case 1 -> {
-              x = 0;
+//              x = 0;
               y = 270;
             }
             case 2 -> {
-              x = 0;
+//              x = 0;
               y = 270;
               horizontal = true;
             }
@@ -411,7 +410,7 @@ public class BlockStateGenerator {
               y = 270;
             }
             case 4 -> {
-              x = 0;
+//              x = 0;
               y = 180;
               horizontal = true;
             }
@@ -435,7 +434,7 @@ public class BlockStateGenerator {
     CreateRegistrate reg, String metal,
     DataGenContext<Item, ?> ctx, RegistrateItemModelProvider prov
   ) {
-    String regName = metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_");
+    String regName = metal.toLowerCase(Locale.ROOT).replace(" ", "_");
     prov.withExistingParent(ctx.getName(), prov.mcLoc("block/template_trapdoor_bottom"))
       .texture("texture", prov.modLoc("block/palettes/doors/" + regName + "_trapdoor"));
   }
@@ -445,7 +444,7 @@ public class BlockStateGenerator {
     DataGenContext<Block, ?> ctx, RegistrateBlockstateProvider prov
   ) {
     String regName = color.name().toLowerCase(Locale.ROOT)
-      .replaceAll(" ", "_") + "_placard";
+      .replace(" ", "_") + "_placard";
 
     prov.horizontalFaceBlock(ctx.get(),
       prov.models().withExistingParent(regName, prov.modLoc("block/dyed_placard"))
@@ -460,7 +459,7 @@ public class BlockStateGenerator {
   ) {
     prov.getVariantBuilder(ctx.getEntry()).forAllStates(state -> {
       String regName = color.name().toLowerCase(Locale.ROOT)
-        .replaceAll(" ", "_");
+        .replace(" ", "_");
 
       return ConfiguredModel.builder().modelFile(prov.models().withExistingParent(
             regName + "_shipping_container", prov.modLoc("block/shipping_container"))
@@ -503,7 +502,7 @@ public class BlockStateGenerator {
   ) {
     prov.stairsBlock(ctx.get(),
       prov.modLoc("block/palettes/bricks/" + color + "/"
-        + ctx.getName().replaceAll("_stair", "")
+        + ctx.getName().replace("_stair", "")
       )
     );
   }
@@ -511,7 +510,7 @@ public class BlockStateGenerator {
   public static void brickSlab(
     DataGenContext<Block, SlabBlock> ctx, RegistrateBlockstateProvider prov, String color
   ) {
-    String block = ctx.getName().replaceAll("_slab", "s");
+    String block = ctx.getName().replace("_slab", "s");
     ResourceLocation blockModel = prov.modLoc("block/" + block);
     ResourceLocation texture = prov.modLoc(
       "block/palettes/bricks/" + color + "/" + block
@@ -522,7 +521,7 @@ public class BlockStateGenerator {
   public static void brickWall(
     DataGenContext<Block, WallBlock> ctx, RegistrateBlockstateProvider prov, String color
   ) {
-    String block = ctx.getName().replaceAll("_wall", "s");
+    String block = ctx.getName().replace("_wall", "s");
     ResourceLocation texture = prov.modLoc(
       "block/palettes/bricks/" + color + "/" + block
     );
@@ -580,7 +579,7 @@ public class BlockStateGenerator {
     CreateRegistrate reg, String metal,
     DataGenContext<Block, ?> ctx, RegistrateBlockstateProvider prov
   ) {
-    var name = metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_");
+    var name = metal.toLowerCase(Locale.ROOT).replace(" ", "_");
     ResourceLocation catwalkTexture = prov.modLoc("block/palettes/catwalks/" + name + "_catwalk");
 
     BlockModelBuilder facade = prov.models()
@@ -689,7 +688,7 @@ public class BlockStateGenerator {
   }
 
   public static void brickWallItem(DataGenContext<Item, BlockItem> ctx, RegistrateItemModelProvider prov, String color) {
-    String block = ctx.getName().replaceAll("_wall", "s");
+    String block = ctx.getName().replace("_wall", "s");
     ResourceLocation texture = prov.modLoc(
       "block/palettes/bricks/" + color + "/" + block
     );

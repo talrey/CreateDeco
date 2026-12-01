@@ -5,7 +5,7 @@ import com.github.talrey.createdeco.BlockStateGenerator;
 import com.github.talrey.createdeco.blocks.CatwalkBlock;
 import com.github.talrey.createdeco.blocks.CatwalkRailingBlock;
 import com.github.talrey.createdeco.blocks.CatwalkStairBlock;
-import com.github.talrey.createdeco.blocks.encased.EncasedCatwalkBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedShaftBlock;
 import com.github.talrey.createdeco.connected.CatwalkCTBehaviour;
 import com.github.talrey.createdeco.connected.SpriteShifts;
 import com.github.talrey.createdeco.items.CatwalkBlockItem;
@@ -20,7 +20,6 @@ import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
@@ -63,7 +62,6 @@ public class Catwalks {
         catwalksPool.add(catwalks);
         table.add(block, builder.withPool(catwalksPool).withPool(supportPool));
       })
-      .addLayer(() -> RenderType::cutoutMipped)
       .tag(BlockTags.MINEABLE_WITH_PICKAXE)
       .tag(AllTags.AllBlockTags.FAN_TRANSPARENT.tag)
       .item(CatwalkBlockItem::new)
@@ -76,11 +74,11 @@ public class Catwalks {
       ));
   }
 
-  public static BlockBuilder<EncasedCatwalkBlock,?> buildEncasing (
+  public static BlockBuilder<CatwalkEncasedShaftBlock,?> buildEncasing (
     CreateRegistrate reg, String metal
   ) {
     String base = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_catwalk";
-    return reg.block("encased_" + base, p -> new EncasedCatwalkBlock(p, metal))
+    return reg.block("encased_" + base, p -> new CatwalkEncasedShaftBlock(p, metal))
       .properties(props->
         props.strength(5, 6).requiresCorrectToolForDrops().noOcclusion()
           .sound(SoundType.NETHERITE_BLOCK)
@@ -90,7 +88,6 @@ public class Catwalks {
           .withPool(table.applyExplosionCondition(AllBlocks.SHAFT.get(), LootPool.lootPool()
             .setRolls(ConstantValue.exactly(1))
             .add(LootItem.lootTableItem(AllBlocks.SHAFT.get()))))))
-      .addLayer(()-> RenderType::cutoutMipped)
       .tag(BlockTags.MINEABLE_WITH_PICKAXE)
       .blockstate((ctx,prov)-> BlockStateGenerator.catwalk(reg, metal, ctx, prov))
       .onRegister(CreateRegistrate.connectedTextures(
@@ -101,10 +98,10 @@ public class Catwalks {
   public static BlockBuilder<CatwalkStairBlock,?> buildStair (
     CreateRegistrate reg, String metal
   ) {
-    String regName = metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_");
+    String regName = metal.toLowerCase(Locale.ROOT).replace(" ", "_");
     String texture = reg.getModid() + ":block/palettes/catwalks/" + regName + "_catwalk";
     return reg.block(metal.toLowerCase(Locale.ROOT)
-      .replaceAll(" ", "_") + "_catwalk_stairs",
+      .replace(" ", "_") + "_catwalk_stairs",
       p -> new CatwalkStairBlock(p, metal)
     )
       .properties(props-> props
@@ -140,7 +137,6 @@ public class Catwalks {
         stairsPool.add(stairs);
         table.add(block, builder.withPool(stairsPool).withPool(railingsPool));
       })
-      .addLayer(()-> RenderType::translucent)
       .tag(BlockTags.MINEABLE_WITH_PICKAXE)
       .tag(CreateDecoTags.CATWALK_STAIRS)
       .tag(AllTags.AllBlockTags.FAN_TRANSPARENT.tag)
@@ -151,14 +147,13 @@ public class Catwalks {
   public static BlockBuilder<CatwalkRailingBlock,?> buildRailing (
     CreateRegistrate reg, String metal
   ) {
-    String regName = metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_");
+    String regName = metal.toLowerCase(Locale.ROOT).replace(" ", "_");
     String texture = reg.getModid() + ":block/palettes/catwalks/" + regName + "_catwalk";
-    return reg.block(metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_") + "_catwalk_railing", CatwalkRailingBlock::new)
+    return reg.block(metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_catwalk_railing", CatwalkRailingBlock::new)
       .properties(props->
         props.strength(5, 6)
           .requiresCorrectToolForDrops().noOcclusion().sound(SoundType.NETHERITE_BLOCK)
       )
-      .addLayer(()-> RenderType::translucent)
       .tag(BlockTags.MINEABLE_WITH_PICKAXE)
       .tag(AllTags.AllBlockTags.FAN_TRANSPARENT.tag)
       .blockstate((ctx,prov)-> BlockStateGenerator.catwalkRailing(reg, metal, ctx, prov))

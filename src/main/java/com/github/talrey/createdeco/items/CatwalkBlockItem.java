@@ -1,7 +1,7 @@
 package com.github.talrey.createdeco.items;
 
 import com.github.talrey.createdeco.blocks.CatwalkBlock;
-import com.github.talrey.createdeco.blocks.encased.EncasedCatwalkBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedShaftBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 import net.createmod.catnip.placement.IPlacementHelper;
@@ -48,7 +48,7 @@ public class CatwalkBlockItem extends BlockItem {
     if (ShaftBlock.isShaft(state) && player != null) {
       Direction.Axis shaftAxis = state.getValue(ShaftBlock.AXIS);
       if (shaftAxis == Direction.Axis.Y) shaftAxis = ctx.getHorizontalDirection().getAxis();
-      BlockState enc = EncasedCatwalkBlock.getAppliedState(
+      BlockState enc = CatwalkEncasedShaftBlock.getAppliedState(
         getBlock().defaultBlockState(), shaftAxis
       );
       KineticBlockEntity.switchToBlockState(level, pos, enc);

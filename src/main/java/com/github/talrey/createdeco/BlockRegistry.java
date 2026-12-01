@@ -2,8 +2,9 @@ package com.github.talrey.createdeco;
 
 import com.github.talrey.createdeco.api.*;
 import com.github.talrey.createdeco.blocks.*;
-import com.github.talrey.createdeco.blocks.encased.EncasedCatwalkBlock;
-import com.github.talrey.createdeco.blocks.encased.EncasedSupportBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedShaftBlock;
+import com.github.talrey.createdeco.blocks.encased.SupportEncasedPipeBlock;
+import com.github.talrey.createdeco.blocks.encased.SupportEncasedShaftBlock;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.decoration.MetalLadderBlock;
 import com.simibubi.create.content.decoration.palettes.ConnectedGlassPaneBlock;
@@ -78,6 +79,10 @@ public class BlockRegistry {
 	public static BlockEntityEntry<KineticBlockEntity> ENCASED_DECO_BE;
 	public static HashMap<String, BlockEntry<EncasedCatwalkBlock>> CATWALK_ENCASING = new HashMap<>();
 	public static HashMap<String, BlockEntry<EncasedSupportBlock>> SUPPORT_ENCASING = new HashMap<>();
+	private static BlockEntityBuilder<KineticBlockEntity,?> ENCASED_DECO_SHAFT_BUILDER;
+	public static BlockEntityEntry<KineticBlockEntity> ENCASED_DECO_SHAFT_BE;
+	public static HashMap<String, BlockEntry<CatwalkEncasedShaftBlock>> CATWALK_SHAFT_ENCASING = new HashMap<>();
+	public static HashMap<String, BlockEntry<SupportEncasedShaftBlock>> SUPPORT_SHAFT_ENCASING = new HashMap<>();
 
 	public static HashMap<String, BlockEntry<MetalLadderBlock>> LADDERS = new HashMap<>();
 	public static HashMap<String, BlockEntry<HullBlock>> HULLS          = new HashMap<>();
@@ -107,8 +112,8 @@ public class BlockRegistry {
 		// Props registration
 		CreateDecoMod.REGISTRATE.defaultCreativeTab(CreativeTabs.PROPS_KEY);
 
-		ENCASED_DECO_BUILDER = CreateDecoMod.REGISTRATE
-			.blockEntity("encased_deco", KineticBlockEntity::new)
+		ENCASED_DECO_SHAFT_BUILDER = CreateDecoMod.REGISTRATE
+			.blockEntity("encased_deco_shaft", KineticBlockEntity::new)
 			.visual(()-> SingleAxisRotatingVisual::shaft, false)
 			.renderer(()-> ShaftRenderer::new);
 		// valid blocks are omitted, handled in registerEncasing
@@ -125,6 +130,7 @@ public class BlockRegistry {
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerEncasing);
 
 		ENCASED_DECO_BE = ENCASED_DECO_BUILDER.register(); // finally pack this up
+		ENCASED_DECO_SHAFT_BE = ENCASED_DECO_SHAFT_BUILDER.register(); // finally pack this up
 		registerShippingContainers();
 		registerDecals();
 		registerPlacards();
@@ -175,9 +181,9 @@ public class BlockRegistry {
 	private static void registerCageLamps (String metal, Function<String, Item> getter) {
 		ResourceLocation cage = CreateDecoMod.id(
 				"block/palettes/cage_lamp/"
-						+ metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_") + "_lamp"
+						+ metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_lamp"
 		);
-		Supplier<Item> material = (metal == "Andesite" ? AllItems.ANDESITE_ALLOY : null);
+		Supplier<Item> material = (metal.equals("Andesite") ? AllItems.ANDESITE_ALLOY : null);
 
 		YELLOW_CAGE_LAMPS.put(metal, CageLamps.build(
 						CreateDecoMod.REGISTRATE, metal, DyeColor.YELLOW, cage, YELLOW_ON, YELLOW_OFF
@@ -313,11 +319,13 @@ public class BlockRegistry {
 	}
 
 	private static void registerEncasing (String metal, Function<String, Item> getter) {
-		CATWALK_ENCASING.put(metal, Catwalks.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
-		ENCASED_DECO_BUILDER.validBlock(CATWALK_ENCASING.get(metal));
+		CATWALK_SHAFT_ENCASING.put(metal, Catwalks.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
+		ENCASED_DECO_SHAFT_BUILDER.validBlock(CATWALK_SHAFT_ENCASING.get(metal));
 
 		SUPPORT_ENCASING.put(metal, Supports.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
 		ENCASED_DECO_BUILDER.validBlock(SUPPORT_ENCASING.get(metal));
+		SUPPORT_SHAFT_ENCASING.put(metal, Supports.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
+		ENCASED_DECO_SHAFT_BUILDER.validBlock(SUPPORT_SHAFT_ENCASING.get(metal));
 	}
 
 	private static void registerShippingContainers () {
@@ -330,7 +338,7 @@ public class BlockRegistry {
 					.register()
 			);
 			CONTAINER_ENTITIES.put(color, CreateDecoMod.REGISTRATE.blockEntity(
-							"shipping_container_" + color.getName().toLowerCase(Locale.ROOT).replaceAll(" ", "_"),
+							"shipping_container_" + color.getName().toLowerCase(Locale.ROOT).replace(" ", "_"),
 							ShippingContainerBlock.Entity::new)
 					.validBlocks(SHIPPING_CONTAINERS.get(color))
 					.register()
@@ -344,7 +352,7 @@ public class BlockRegistry {
 				continue;
 			}
 			String regName = color.name().toLowerCase(Locale.ROOT)
-					.replaceAll(" ", "_") + "_placard";
+					.replace(" ", "_") + "_placard";
 
 			PLACARDS.put(color, CreateDecoMod.REGISTRATE.block(regName, DyedPlacardBlock::new)
 					.initialProperties(SharedProperties::copperMetal)
@@ -387,7 +395,7 @@ public class BlockRegistry {
 
 	private static void registerCoins (String metal, Function<String, Item> getter) {
 		if (metal.equals("Andesite")) return;
-		String regName = metal.toLowerCase(Locale.ROOT).replaceAll(" ", "_");
+		String regName = metal.toLowerCase(Locale.ROOT).replace(" ", "_");
 		ResourceLocation side   = CreateDecoMod.id("block/" + regName + "_coinstack_side");
 		ResourceLocation top    = CreateDecoMod.id("block/" + regName + "_coinstack_top");
 		ResourceLocation bottom = CreateDecoMod.id("block/" + regName + "_coinstack_bottom");
@@ -428,14 +436,4 @@ public class BlockRegistry {
 			});
 		});
 	}
-
-//	private static TagKey<Block> of (String namespace, String path) {
-//		return BlockTags.create(
-//			ResourceLocation.fromNamespaceAndPath(namespace, path)
-//		);
-//	}
-//
-//	private static TagKey<Block> common (String path) {
-//		return of("c", path);
-//	}
 }

@@ -34,7 +34,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class EncasedCatwalkBlock extends HorizontalAxisKineticBlock
+public class CatwalkEncasedShaftBlock extends HorizontalAxisKineticBlock
   implements IBE<KineticBlockEntity>, ProperWaterloggedBlock, IWrenchable, SpecialBlockItemRequirement {
 
   public final String metal;
@@ -43,7 +43,7 @@ public class EncasedCatwalkBlock extends HorizontalAxisKineticBlock
 
   public static final BooleanProperty BOTTOM = CatwalkBlock.BOTTOM;
 
-  public EncasedCatwalkBlock (Properties properties, String metal) {
+  public CatwalkEncasedShaftBlock(Properties properties, String metal) {
     super(properties);
     this.metal = metal;
     this.registerDefaultState(this.defaultBlockState()
@@ -88,7 +88,7 @@ public class EncasedCatwalkBlock extends HorizontalAxisKineticBlock
   public static BlockState getAppliedState (BlockState original, Direction.Axis shaftAxis) {
     if (!(original.getBlock() instanceof CatwalkBlock)) return original;
     if (shaftAxis == Direction.Axis.Y) shaftAxis = Direction.Axis.Z;
-    return BlockRegistry.CATWALK_ENCASING.get( ((CatwalkBlock)original.getBlock()).metal )
+    return BlockRegistry.CATWALK_SHAFT_ENCASING.get( ((CatwalkBlock)original.getBlock()).metal )
       .getDefaultState()
       .setValue(WATERLOGGED, original.getValue(WATERLOGGED))
       .setValue(BOTTOM, original.getValue(BOTTOM))
@@ -127,7 +127,7 @@ public class EncasedCatwalkBlock extends HorizontalAxisKineticBlock
 
   @Override
   public BlockEntityType<? extends KineticBlockEntity> getBlockEntityType () {
-    return BlockRegistry.ENCASED_DECO_BE.get();
+    return BlockRegistry.ENCASED_DECO_SHAFT_BE.get();
   }
 
   @Override
