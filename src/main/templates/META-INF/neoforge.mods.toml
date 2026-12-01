@@ -30,7 +30,7 @@ side="BOTH"
 modId = "create"
 type = "required"
 versionRange = "[6.0.7,6.1.0)"
-ordering = "NONE"
+ordering = "AFTER"
 side = "BOTH"
 
 [[mixins]]
