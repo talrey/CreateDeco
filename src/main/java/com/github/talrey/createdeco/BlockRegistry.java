@@ -6,6 +6,7 @@ import com.github.talrey.createdeco.api.fluids.PartiallyEncasedPipeBlockEntity;
 import com.github.talrey.createdeco.api.fluids.TransparentAxisPipeRenderer;
 import com.github.talrey.createdeco.blocks.*;
 import com.github.talrey.createdeco.blocks.encased.*;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.decoration.MetalLadderBlock;
 import com.simibubi.create.content.decoration.palettes.ConnectedGlassPaneBlock;
@@ -238,6 +239,12 @@ public class BlockRegistry {
 				.recipe( (ctx, prov)-> {
 					Catwalks.recipeCatwalk(metal, metal.equals("Iron") ? Items.IRON_BARS : BARS.get(metal), ctx, prov);
 					Catwalks.recipeStonecutting(()->getter.apply("ingot"), ctx, prov, 4);
+					if (metal.equals("Andesite"))
+						Catwalks.recipeCatwalk(metal, AllBlocks.ANDESITE_BARS, ctx, prov, "create");
+					if (metal.equals("Copper"))
+						Catwalks.recipeCatwalk(metal, AllBlocks.COPPER_BARS, ctx, prov, "create");
+					if (metal.equals("Brass"))
+						Catwalks.recipeCatwalk(metal, AllBlocks.BRASS_BARS, ctx, prov, "create");
 				})
 				.register());
 		CATWALK_STAIRS.put(metal, Catwalks.buildStair(

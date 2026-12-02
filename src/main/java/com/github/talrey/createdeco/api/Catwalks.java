@@ -265,9 +265,16 @@ public class Catwalks {
   }
 
   public static <T extends Block> void recipeCatwalk (
-      String metal, ItemLike barItem,
-      DataGenContext<Block, T> ctx, RegistrateRecipeProvider prov
+    String metal, ItemLike barItem,
+    DataGenContext<Block, T> ctx, RegistrateRecipeProvider prov
+  ) {
+    recipeCatwalk(metal, barItem, ctx, prov, "");
+  }
 
+  public static <T extends Block> void recipeCatwalk (
+      String metal, ItemLike barItem,
+      DataGenContext<Block, T> ctx, RegistrateRecipeProvider prov,
+      String suffix
   ) {
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ctx.get(), 4)
         .pattern(" p ")
@@ -278,13 +285,12 @@ public class Catwalks {
         .unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(
             ItemPredicate.Builder.item().of(CreateDecoTags.plate(metal)).build()
         ))
-        .save(prov, ctx.getName() + "_forge");
+        .save(prov, ctx.getName() + "_crafting" + (suffix.isEmpty() ? "" : "_" + suffix));
   }
 
   public static <T extends Block> void recipeRailing (
       String metal, ItemLike barItem,
       DataGenContext<Block, T> ctx, RegistrateRecipeProvider prov
-
   ) {
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ctx.get(), 8)
         .pattern("ppp")
@@ -295,6 +301,6 @@ public class Catwalks {
         .unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(
             ItemPredicate.Builder.item().of(CreateDecoTags.plate(metal)).build()
         ))
-        .save(prov, ctx.getName() + "_forge");
+        .save(prov, ctx.getName() + "_crafting");
   }
 }
