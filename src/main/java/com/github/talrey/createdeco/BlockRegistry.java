@@ -14,6 +14,7 @@ import com.simibubi.create.content.decoration.palettes.WindowBlock;
 import com.simibubi.create.content.decoration.placard.PlacardBlock;
 import com.simibubi.create.content.decoration.placard.PlacardRenderer;
 import com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity;
+import com.simibubi.create.content.fluids.pipes.TransparentStraightPipeRenderer;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.ShaftRenderer;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
@@ -135,7 +136,8 @@ public class BlockRegistry {
 			.blockEntity("deco_pipe", PartiallyEncasedPipeBlockEntity::new);
 
 		DECO_STRAIGHT_PIPE_BUILDER = CreateDecoMod.REGISTRATE
-			.blockEntity("deco_straight_pipe", StraightPipeBlockEntity::new);
+			.blockEntity("deco_straight_pipe", StraightPipeBlockEntity::new)
+			.renderer(()-> TransparentStraightPipeRenderer::new);
 
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerBars);
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerFences);
