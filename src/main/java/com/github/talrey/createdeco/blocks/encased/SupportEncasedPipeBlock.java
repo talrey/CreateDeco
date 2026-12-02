@@ -15,15 +15,22 @@ import com.simibubi.create.content.fluids.pipes.IAxisPipe;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
+import net.createmod.catnip.placement.IPlacementHelper;
+import net.createmod.catnip.placement.PlacementHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -34,6 +41,9 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class SupportEncasedPipeBlock extends SupportBlock
@@ -121,12 +131,32 @@ public class SupportEncasedPipeBlock extends SupportBlock
   }
 
   @Override
+  protected ItemInteractionResult useItemOn (
+    ItemStack stack, BlockState state, Level level, BlockPos pos,
+    Player player, InteractionHand hand, BlockHitResult ray
+  ) {
+    ItemStack heldItem = player.getItemInHand(hand);
+    IPlacementHelper placementHelper = PlacementHelpers.get(SupportBlock.placementHelperId);
+    if (!placementHelper.matchesItem(heldItem))
+      return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+
+    return placementHelper.getOffset(player, level, state, pos, ray)
+      .placeInWorld(level, ((BlockItem) heldItem.getItem()), player, hand, ray);
+  }
+
+  @Override
   public void handleEncasing (
     BlockState state, Level level, BlockPos pos, ItemStack heldItem,
     Player player, InteractionHand hand, BlockHitResult ray
   ) {
     FluidTransportBehaviour.cacheFlows(level, pos);
     level.setBlockAndUpdate(pos, fixPipes(state));
+    level.playSound(null, pos, SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.BLOCKS, 0.5f, 1.25f);
+    if (!level.isClientSide && !player.isCreative()) {
+      ItemStack stack = player.getItemInHand(hand);
+      stack.shrink(1);
+      if (stack.isEmpty()) player.setItemInHand(hand, ItemStack.EMPTY);
+    }
     FluidTransportBehaviour.loadFlows(level, pos);
   }
 
@@ -148,5 +178,10 @@ public class SupportEncasedPipeBlock extends SupportBlock
   public ItemRequirement getRequiredItems (BlockState state, @Nullable BlockEntity blockEntity) {
     return ItemRequirement.of(BlockRegistry.SUPPORTS.get(metal).getDefaultState(), blockEntity)
       .union(ItemRequirement.of(AllBlocks.FLUID_PIPE.getDefaultState(), blockEntity));
+  }
+
+  @Override
+  public VoxelShape getShape (BlockState state, BlockGetter reader, BlockPos pos, CollisionContext ctx) {
+    return Shapes.block();
   }
 }

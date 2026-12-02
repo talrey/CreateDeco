@@ -17,6 +17,8 @@ import com.simibubi.create.foundation.advancement.AllAdvancements;
 import net.createmod.catnip.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -141,6 +143,12 @@ public class CatwalkEncasedPipeBlock extends FluidPipeBlock
   ) {
     FluidTransportBehaviour.cacheFlows(level, pos);
     level.setBlockAndUpdate(pos, updateBlockState(state, level, pos));
+    level.playSound(null, pos, SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.BLOCKS, 0.5f, 1.25f);
+    if (!level.isClientSide && !player.isCreative()) {
+      ItemStack stack = player.getItemInHand(hand);
+      stack.shrink(1);
+      if (stack.isEmpty()) player.setItemInHand(hand, ItemStack.EMPTY);
+    }
     FluidTransportBehaviour.loadFlows(level, pos);
   }
 
@@ -163,7 +171,7 @@ public class CatwalkEncasedPipeBlock extends FluidPipeBlock
           oldState.setValue(UP, false), Direction.NORTH, Direction.UP, level, pos
         ), defaultBlockState()
       );
-    } else newState = defaultBlockState();
+    } else newState = super.updateBlockState(defaultBlockState(), Direction.NORTH, Direction.UP, level, pos);
     // Safety Checks
     newState.setValue(UP, false);
     int sides = 0;
