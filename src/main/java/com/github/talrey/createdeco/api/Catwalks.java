@@ -5,6 +5,8 @@ import com.github.talrey.createdeco.BlockStateGenerator;
 import com.github.talrey.createdeco.blocks.CatwalkBlock;
 import com.github.talrey.createdeco.blocks.CatwalkRailingBlock;
 import com.github.talrey.createdeco.blocks.CatwalkStairBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedGlassPipeBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedPipeBlock;
 import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedShaftBlock;
 import com.github.talrey.createdeco.connected.CatwalkCTBehaviour;
 import com.github.talrey.createdeco.connected.SpriteShifts;
@@ -13,6 +15,8 @@ import com.github.talrey.createdeco.items.CatwalkStairBlockItem;
 import com.github.talrey.createdeco.items.RailingBlockItem;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllTags;
+import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
+import com.simibubi.create.content.fluids.PipeAttachmentModel;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.providers.DataGenContext;
@@ -20,6 +24,7 @@ import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
@@ -78,7 +83,7 @@ public class Catwalks {
     CreateRegistrate reg, String metal
   ) {
     String base = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_catwalk";
-    return reg.block("encased_" + base, p -> new CatwalkEncasedShaftBlock(p, metal))
+    return reg.block(base + "_encased_shaft", p -> new CatwalkEncasedShaftBlock(p, metal))
       .properties(props->
         props.strength(5, 6).requiresCorrectToolForDrops().noOcclusion()
           .sound(SoundType.NETHERITE_BLOCK)
@@ -93,6 +98,59 @@ public class Catwalks {
       .onRegister(CreateRegistrate.connectedTextures(
         ()-> new CatwalkCTBehaviour(SpriteShifts.CATWALK_TOPS.get(metal))
       ));
+  }
+
+  public static BlockBuilder<CatwalkEncasedPipeBlock,?> buildPipeEncasing (
+    CreateRegistrate reg, String metal
+  ) {
+    String base = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_catwalk";
+    return reg.block(base + "_encased_pipe", p-> new CatwalkEncasedPipeBlock(p, metal))
+      .properties(props -> props
+        .strength(5,6)
+        .requiresCorrectToolForDrops()
+        .sound(SoundType.NETHERITE_BLOCK)
+        .noOcclusion()
+        .isViewBlocking((a,b,c)-> false)
+        .isSuffocating((a,b,c)-> false)
+      )
+      .addLayer(()-> RenderType::cutoutMipped)
+      .loot((table,block)->
+        table.add(block, table.createSingleItemTable(BlockRegistry.SUPPORTS.get(metal))
+          .withPool(table.applyExplosionCondition(AllBlocks.FLUID_PIPE.get(), LootPool.lootPool()
+            .setRolls(ConstantValue.exactly(1))
+            .add(LootItem.lootTableItem(AllBlocks.FLUID_PIPE.get()))))))
+      .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+      .transform(EncasingRegistry.addVariantTo(AllBlocks.FLUID_PIPE))
+      .onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
+      .blockstate(BlockStateGenerator::existingBlockStateFile)
+      .lang(metal + " Catwalk Encased Pipe");
+  }
+
+  public static BlockBuilder<CatwalkEncasedGlassPipeBlock,?> buildGlassPipeEncasing (
+    CreateRegistrate reg, String metal
+  ) {
+    String base = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_catwalk";
+    return reg.block(base + "_encased_glass_pipe", p -> new CatwalkEncasedGlassPipeBlock(p, metal))
+      .properties(props -> props
+        .strength(5,6)
+        .requiresCorrectToolForDrops()
+        .sound(SoundType.NETHERITE_BLOCK)
+        .noOcclusion()
+        .isViewBlocking((a,b,c)-> false)
+        .isSuffocating((a,b,c)-> false)
+      )
+      .addLayer(()-> RenderType::cutoutMipped)
+      .loot((table,block)->
+        table.add(block, table.createSingleItemTable(BlockRegistry.SUPPORTS.get(metal))
+          .withPool(table.applyExplosionCondition(AllBlocks.FLUID_PIPE.get(), LootPool.lootPool()
+            .setRolls(ConstantValue.exactly(1))
+            .add(LootItem.lootTableItem(AllBlocks.FLUID_PIPE.get()))))))
+      .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+      .onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
+      .blockstate((ctx,prov)->
+        BlockStateGenerator.glassPipedCatwalk(reg, metal, ctx, prov)
+      )
+      .lang(metal + " Catwalk Encased Glass Pipe");
   }
 
   public static BlockBuilder<CatwalkStairBlock,?> buildStair (

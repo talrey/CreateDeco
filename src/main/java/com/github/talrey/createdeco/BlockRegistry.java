@@ -2,11 +2,10 @@ package com.github.talrey.createdeco;
 
 import com.github.talrey.createdeco.api.*;
 import com.github.talrey.createdeco.api.fluids.AxisPipeBlockEntity;
+import com.github.talrey.createdeco.api.fluids.PartiallyEncasedPipeBlockEntity;
 import com.github.talrey.createdeco.api.fluids.TransparentAxisPipeRenderer;
 import com.github.talrey.createdeco.blocks.*;
-import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedShaftBlock;
-import com.github.talrey.createdeco.blocks.encased.SupportEncasedPipeBlock;
-import com.github.talrey.createdeco.blocks.encased.SupportEncasedShaftBlock;
+import com.github.talrey.createdeco.blocks.encased.*;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.decoration.MetalLadderBlock;
 import com.simibubi.create.content.decoration.palettes.ConnectedGlassPaneBlock;
@@ -14,6 +13,7 @@ import com.simibubi.create.content.decoration.palettes.ConnectedPillarBlock;
 import com.simibubi.create.content.decoration.palettes.WindowBlock;
 import com.simibubi.create.content.decoration.placard.PlacardBlock;
 import com.simibubi.create.content.decoration.placard.PlacardRenderer;
+import com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.ShaftRenderer;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
@@ -82,9 +82,15 @@ public class BlockRegistry {
 	public static HashMap<String, BlockEntry<CatwalkEncasedShaftBlock>> CATWALK_SHAFT_ENCASING = new HashMap<>();
 	public static HashMap<String, BlockEntry<SupportEncasedShaftBlock>> SUPPORT_SHAFT_ENCASING = new HashMap<>();
 
-	private static BlockEntityBuilder<AxisPipeBlockEntity,?> ENCASED_DECO_STRAIGHT_PIPE_BUILDER;
-	public static BlockEntityEntry<AxisPipeBlockEntity> ENCASED_DECO_STRAIGHT_PIPE_BE;
-	//public static HashMap<String, BlockEntry<CatwalkEncasedPipeBlock>> CATWALK_PIPE_ENCASING = new HashMap<>();
+	private static BlockEntityBuilder<AxisPipeBlockEntity,?> ENCASED_DECO_AXIS_PIPE_BUILDER;
+	public static BlockEntityEntry<AxisPipeBlockEntity> ENCASED_DECO_AXIS_PIPE_BE;
+	private static BlockEntityBuilder<PartiallyEncasedPipeBlockEntity,?> DECO_PIPE_BUILDER;
+	public static BlockEntityEntry<PartiallyEncasedPipeBlockEntity> DECO_PIPE_BE;
+	private static BlockEntityBuilder<StraightPipeBlockEntity,?> DECO_STRAIGHT_PIPE_BUILDER;
+	public static BlockEntityEntry<StraightPipeBlockEntity> DECO_STRAIGHT_PIPE_BE;
+
+	public static HashMap<String, BlockEntry<CatwalkEncasedPipeBlock>> CATWALK_PIPE_ENCASING = new HashMap<>();
+	public static HashMap<String, BlockEntry<CatwalkEncasedGlassPipeBlock>> CATWALK_GLASS_PIPE_ENCASING = new HashMap<>();
 	public static HashMap<String, BlockEntry<SupportEncasedPipeBlock>> SUPPORT_PIPE_ENCASING = new HashMap<>();
 
 	public static HashMap<String, BlockEntry<MetalLadderBlock>> LADDERS = new HashMap<>();
@@ -115,14 +121,21 @@ public class BlockRegistry {
 		// Props registration
 		CreateDecoMod.REGISTRATE.defaultCreativeTab(CreativeTabs.PROPS_KEY);
 
+		// valid blocks are omitted, handled in registerEncasing
 		ENCASED_DECO_SHAFT_BUILDER = CreateDecoMod.REGISTRATE
 			.blockEntity("encased_deco_shaft", KineticBlockEntity::new)
 			.visual(()-> SingleAxisRotatingVisual::shaft, false)
 			.renderer(()-> ShaftRenderer::new);
-		// valid blocks are omitted, handled in registerEncasing
-		ENCASED_DECO_STRAIGHT_PIPE_BUILDER = CreateDecoMod.REGISTRATE
+
+		ENCASED_DECO_AXIS_PIPE_BUILDER = CreateDecoMod.REGISTRATE
 			.blockEntity("encased_deco_straight_pipe", AxisPipeBlockEntity::new)
 			.renderer(()-> TransparentAxisPipeRenderer::new);
+
+		DECO_PIPE_BUILDER = CreateDecoMod.REGISTRATE
+			.blockEntity("deco_pipe", PartiallyEncasedPipeBlockEntity::new);
+
+		DECO_STRAIGHT_PIPE_BUILDER = CreateDecoMod.REGISTRATE
+			.blockEntity("deco_straight_pipe", StraightPipeBlockEntity::new);
 
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerBars);
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerFences);
@@ -136,7 +149,9 @@ public class BlockRegistry {
 		ItemRegistry.METAL_TYPES.forEach(BlockRegistry::registerEncasing);
 
 		ENCASED_DECO_SHAFT_BE = ENCASED_DECO_SHAFT_BUILDER.register(); // finally pack this up
-		ENCASED_DECO_STRAIGHT_PIPE_BE = ENCASED_DECO_STRAIGHT_PIPE_BUILDER.register();
+		DECO_PIPE_BE = DECO_PIPE_BUILDER.register();
+		DECO_STRAIGHT_PIPE_BE = DECO_STRAIGHT_PIPE_BUILDER.register();
+		ENCASED_DECO_AXIS_PIPE_BE = ENCASED_DECO_AXIS_PIPE_BUILDER.register();
 
 		registerShippingContainers();
 		registerDecals();
@@ -332,8 +347,14 @@ public class BlockRegistry {
 		SUPPORT_SHAFT_ENCASING.put(metal, Supports.buildEncasing(CreateDecoMod.REGISTRATE, metal).register());
 		ENCASED_DECO_SHAFT_BUILDER.validBlock(SUPPORT_SHAFT_ENCASING.get(metal));
 
+		CATWALK_PIPE_ENCASING.put(metal, Catwalks.buildPipeEncasing(CreateDecoMod.REGISTRATE, metal).register());
+		DECO_PIPE_BUILDER.validBlock(CATWALK_PIPE_ENCASING.get(metal));
+
+		CATWALK_GLASS_PIPE_ENCASING.put(metal, Catwalks.buildGlassPipeEncasing(CreateDecoMod.REGISTRATE, metal).register());
+		DECO_STRAIGHT_PIPE_BUILDER.validBlock(CATWALK_GLASS_PIPE_ENCASING.get(metal));
+
 		SUPPORT_PIPE_ENCASING.put(metal, Supports.buildPipeEncasing(CreateDecoMod.REGISTRATE, metal).register());
-		ENCASED_DECO_STRAIGHT_PIPE_BUILDER.validBlock(SUPPORT_PIPE_ENCASING.get(metal));
+		ENCASED_DECO_AXIS_PIPE_BUILDER.validBlock(SUPPORT_PIPE_ENCASING.get(metal));
 	}
 
 	private static void registerShippingContainers () {

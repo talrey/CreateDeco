@@ -1,7 +1,6 @@
 package com.github.talrey.createdeco.blocks.encased;
 
 import com.github.talrey.createdeco.BlockRegistry;
-import com.github.talrey.createdeco.CreateDecoMod;
 import com.github.talrey.createdeco.api.fluids.AxisPipeBlockEntity;
 import com.github.talrey.createdeco.blocks.SupportBlock;
 import com.simibubi.create.AllBlocks;
@@ -113,7 +112,7 @@ public class SupportEncasedPipeBlock extends SupportBlock
 
   @Override
   public BlockEntityType<? extends AxisPipeBlockEntity> getBlockEntityType() {
-    return BlockRegistry.ENCASED_DECO_STRAIGHT_PIPE_BE.get();
+    return BlockRegistry.ENCASED_DECO_AXIS_PIPE_BE.get();
   }
 
   @Override

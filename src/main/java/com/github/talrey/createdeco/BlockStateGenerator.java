@@ -4,10 +4,14 @@ import com.github.talrey.createdeco.blocks.DecalBlock;
 import com.github.talrey.createdeco.blocks.ShippingContainerBlock;
 import com.github.talrey.createdeco.blocks.SupportBlock;
 import com.github.talrey.createdeco.blocks.SupportWedgeBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedGlassPipeBlock;
 import com.github.talrey.createdeco.blocks.encased.SupportEncasedPipeBlock;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.decoration.palettes.ConnectedGlassPaneBlock;
 import com.simibubi.create.content.decoration.palettes.ConnectedPillarBlock;
+import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock;
+import com.simibubi.create.foundation.data.BlockStateGen;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
@@ -30,6 +34,8 @@ import java.util.Locale;
 import java.util.function.Function;
 
 public class BlockStateGenerator {
+  public static void existingBlockStateFile (DataGenContext<Block, ?> ctx, RegistrateBlockstateProvider prov) {}
+
   public static void bar(
     String base, String post, ResourceLocation barTexture, ResourceLocation postTexture,
     DataGenContext<Block, ?> ctx, RegistrateBlockstateProvider prov
@@ -212,6 +218,26 @@ public class BlockStateGenerator {
     prov.getMultipartBuilder(ctx.get()).part().modelFile(catwalk).addModel();
     prov.getMultipartBuilder(ctx.get()).part().modelFile(support).addModel()
       .conditions.put(BlockStateProperties.BOTTOM, true);
+  }
+
+  public static void glassPipedCatwalk (
+    CreateRegistrate reg, String metal,
+    DataGenContext<Block,?> ctx, RegistrateBlockstateProvider prov
+  ) {
+    String regName = metal.toLowerCase(Locale.ROOT).replace(" ", "_") + "_catwalk";
+    ResourceLocation catwalk = prov.modLoc("block/" + regName),
+      pipeGlass = Create.asResource("block/fluid_pipe/window");
+
+    MultiPartBlockStateBuilder builder = prov.getMultipartBuilder(ctx.get());
+    builder.part().modelFile(prov.models().getExistingFile(catwalk))
+      .addModel().end();
+    for (Direction.Axis axis : Direction.Axis.VALUES) { // Y should never be active, but it's here for safety
+      builder.part().modelFile(prov.models().getExistingFile(pipeGlass))
+        .rotationX(axis == Direction.Axis.Y ? 0 : 90)
+        .rotationY(axis == Direction.Axis.X ? 90 : 0)
+        .addModel().condition(CatwalkEncasedGlassPipeBlock.AXIS, axis)
+        .end();
+    }
   }
 
   public static void catwalkItem(
