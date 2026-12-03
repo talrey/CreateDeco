@@ -3,6 +3,7 @@ package com.github.talrey.createdeco.blocks.encased;
 import com.github.talrey.createdeco.BlockRegistry;
 import com.github.talrey.createdeco.api.fluids.IDirectionDependentPipeConnector;
 import com.github.talrey.createdeco.api.fluids.PartiallyEncasedPipeBlockEntity;
+import com.github.talrey.createdeco.blocks.CatwalkBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.simibubi.create.content.decoration.encasing.EncasedBlock;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -35,13 +37,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class CatwalkEncasedPipeBlock extends FluidPipeBlock
   implements EncasedBlock, SpecialBlockItemRequirement,
   IDirectionDependentPipeConnector {
 
-  private final String metal;
+  public final String metal;
 
   public CatwalkEncasedPipeBlock (Properties properties, String metal) {
     super(properties);
@@ -116,7 +121,9 @@ public class CatwalkEncasedPipeBlock extends FluidPipeBlock
     Level level = context.getLevel();
     BlockPos pos = context.getClickedPos();
     FluidTransportBehaviour.cacheFlows(level, pos);
-    level.setBlockAndUpdate(pos, AllBlocks.FLUID_PIPE.getDefaultState());
+    level.setBlockAndUpdate(pos,
+      super.updateAfterWrenched(AllBlocks.FLUID_PIPE.getDefaultState(), context)
+    );
     FluidTransportBehaviour.loadFlows(level, pos);
     IWrenchable.playRemoveSound(level, pos);
     return InteractionResult.SUCCESS;
@@ -171,21 +178,24 @@ public class CatwalkEncasedPipeBlock extends FluidPipeBlock
           oldState.setValue(UP, false), Direction.NORTH, Direction.UP, level, pos
         ), defaultBlockState()
       );
-    } else newState = super.updateBlockState(defaultBlockState(), Direction.NORTH, Direction.UP, level, pos);
+    } else newState = super.updateBlockState(
+      defaultBlockState().setValue(UP, false), Direction.NORTH, Direction.UP, level, pos
+    );
     // Safety Checks
-    newState.setValue(UP, false);
+    newState = newState.setValue(UP, false);
     int sides = 0;
     Direction found = null;
-    for (Direction d : Iterate.directions)
+    for (Direction d : Iterate.directions) {
       if (isOpenAt(newState, d)) {
         sides++;
         found = d;
       }
-    if (sides == 0) newState.setValue(NORTH, true).setValue(SOUTH, true);
+    }
+    if (sides == 0) newState = newState.setValue(NORTH, true).setValue(SOUTH, true);
     if (sides == 1) {
       if (found == Direction.DOWN) {
-        newState.setValue(NORTH, true);
-      } else newState.setValue(PROPERTY_BY_DIRECTION.get(found.getOpposite()), true);
+        newState = newState.setValue(NORTH, true);
+      } else newState = newState.setValue(PROPERTY_BY_DIRECTION.get(found.getOpposite()), true);
     }
     return newState;
   }
@@ -199,5 +209,12 @@ public class CatwalkEncasedPipeBlock extends FluidPipeBlock
   @Override
   public BlockEntityType<? extends PartiallyEncasedPipeBlockEntity> getBlockEntityType () {
     return BlockRegistry.DECO_PIPE_BE.get();
+  }
+
+  @Override
+  protected VoxelShape getShape (
+    BlockState state, BlockGetter level, BlockPos pos, CollisionContext context
+  ) {
+    return Shapes.or(super.getShape(state, level, pos, context), CatwalkBlock.VOXEL_TOP);
   }
 }

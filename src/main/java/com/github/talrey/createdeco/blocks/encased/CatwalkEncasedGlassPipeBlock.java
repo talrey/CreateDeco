@@ -29,7 +29,7 @@ import java.util.Map;
 
 public class CatwalkEncasedGlassPipeBlock extends GlassFluidPipeBlock
   implements EncasedBlock {
-  private final String metal;
+  public final String metal;
 
   public CatwalkEncasedGlassPipeBlock (Properties props, String metal) {
     super(props);

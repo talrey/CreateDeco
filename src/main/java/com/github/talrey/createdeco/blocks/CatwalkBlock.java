@@ -1,6 +1,8 @@
 package com.github.talrey.createdeco.blocks;
 
 import com.github.talrey.createdeco.BlockRegistry;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedGlassPipeBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedPipeBlock;
 import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedShaftBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -73,6 +75,12 @@ public class CatwalkBlock extends Block implements IWrenchable, ProperWaterlogge
       }
       return ItemInteractionResult.SUCCESS;
     }
+    if (!player.isShiftKeyDown() && AllBlocks.FLUID_PIPE.isIn(stack)) {
+      BlockRegistry.CATWALK_PIPE_ENCASING.get(metal).get().handleEncasing(
+        state, level, pos, stack, player, hand, hitResult
+      );
+      return ItemInteractionResult.SUCCESS;
+    }
     return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
   }
 
@@ -93,13 +101,19 @@ public class CatwalkBlock extends Block implements IWrenchable, ProperWaterlogge
 
   public static boolean isCatwalk (ItemStack test) {
     return (test.getItem() instanceof BlockItem be)
-      && (be.getBlock() instanceof CatwalkBlock || be.getBlock() instanceof CatwalkEncasedShaftBlock);
+      && (be.getBlock() instanceof CatwalkBlock
+      || be.getBlock() instanceof CatwalkEncasedShaftBlock
+      || be.getBlock() instanceof CatwalkEncasedPipeBlock
+      || be.getBlock() instanceof CatwalkEncasedGlassPipeBlock
+    );
   }
 
   public static boolean isCatwalk (Block test) {
     return test instanceof CatwalkBlock
       || test instanceof CatwalkStairBlock
-      || test instanceof CatwalkEncasedShaftBlock;
+      || test instanceof CatwalkEncasedShaftBlock
+      || test instanceof CatwalkEncasedPipeBlock
+      || test instanceof CatwalkEncasedGlassPipeBlock;
   }
 
   @Override

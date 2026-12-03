@@ -1,6 +1,8 @@
 package com.github.talrey.createdeco.connected;
 
 import com.github.talrey.createdeco.blocks.CatwalkBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedGlassPipeBlock;
+import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedPipeBlock;
 import com.github.talrey.createdeco.blocks.encased.CatwalkEncasedShaftBlock;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
@@ -22,26 +24,30 @@ public class CatwalkCTBehaviour  extends SimpleCTBehaviour {
     );
   }
 
-  public boolean compareMaterials (BlockState one, BlockState two) {
+  private String getMetal (BlockState state) {
     String mate;
-    switch (one.getBlock()) {
+    switch (state.getBlock()) {
       case CatwalkBlock cw1:
         mate = cw1.metal;
         break;
       case CatwalkEncasedShaftBlock ecw1:
         mate = ecw1.metal;
         break;
+      case CatwalkEncasedPipeBlock ecw1:
+        mate = ecw1.metal;
+        break;
+      case CatwalkEncasedGlassPipeBlock ecw1:
+        mate = ecw1.metal;
+        break;
       default:
-        return false;
+        return null;
     }
-    switch (two.getBlock()) {
-      case CatwalkBlock cw2:
-        return mate.equals(cw2.metal);
-      case CatwalkEncasedShaftBlock ecw2:
-        return mate.equals(ecw2.metal);
-      default:
-        return false;
-    }
+    return mate;
+  }
+
+  public boolean compareMaterials (BlockState one, BlockState two) {
+    String mate = getMetal(one);
+    return mate != null && mate.equals(getMetal(two));
   }
 
   public Supplier<ConnectedTextureBehaviour> getSupplier () {

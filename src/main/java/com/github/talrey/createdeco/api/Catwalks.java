@@ -123,6 +123,9 @@ public class Catwalks {
       .transform(EncasingRegistry.addVariantTo(AllBlocks.FLUID_PIPE))
       .onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
       .blockstate(BlockStateGenerator::existingBlockStateFile)
+      .onRegister(CreateRegistrate.connectedTextures(
+        ()-> new CatwalkCTBehaviour(SpriteShifts.CATWALK_TOPS.get(metal))
+      ))
       .lang(metal + " Catwalk Encased Pipe");
   }
 
@@ -150,6 +153,9 @@ public class Catwalks {
       .blockstate((ctx,prov)->
         BlockStateGenerator.glassPipedCatwalk(reg, metal, ctx, prov)
       )
+      .onRegister(CreateRegistrate.connectedTextures(
+        ()-> new CatwalkCTBehaviour(SpriteShifts.CATWALK_TOPS.get(metal))
+      ))
       .lang(metal + " Catwalk Encased Glass Pipe");
   }
 
